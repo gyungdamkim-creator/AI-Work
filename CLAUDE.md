@@ -28,7 +28,9 @@ PowerShell 예시 (한글이 깨지지 않게 UTF-8로 맞춘다):
 # codex: 지시서를 표준 입력으로 넘긴다 (마지막 '-'는 표준 입력에서 읽으라는 뜻)
 Get-Content -Raw -Encoding UTF8 "지시서\이름.md" | codex exec -s read-only --skip-git-repo-check -
 # agy: 빈 작업 폴더에서, 읽을 파일의 전체 경로만 짧게 알려 준다
-Push-Location (New-Item -ItemType Directory -Force "$env:TEMP\agy-empty"); agy --mode=plan -p "G:\내 드라이브\AITEAM\지시서\이름.md 파일을 읽고 그대로 수행해 줘."; Pop-Location
+# (빈 폴더로 옮기기 전에 지금 작업 폴더를 $work에 저장해 둔다. 저장소를 어디에 받아도 그대로 쓸 수 있다)
+$work = $PWD.Path
+Push-Location (New-Item -ItemType Directory -Force "$env:TEMP\agy-empty"); agy --mode=plan -p "$work\지시서\이름.md 파일을 읽고 그대로 수행해 줘."; Pop-Location
 ```
 
 ## 5) 한도와 오류
