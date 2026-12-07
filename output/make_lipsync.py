@@ -4,12 +4,18 @@ from PIL import Image, ImageDraw, ImageFilter
 FPS = 30
 SR = 16000
 W, H = 1080, 1440
-D = '/tmp/claude-0/s/049922026327/scratchpad/lip/'
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.join(HERE, 'assets')
+IMG = os.path.join(ASSETS, 'character.webp')
+SONG = os.path.join(ASSETS, 'suresro.m4a')
 LIMIT = int(sys.argv[1]) if len(sys.argv) > 1 else None
-OUT = sys.argv[2] if len(sys.argv) > 2 else D + 'out.mp4'
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'lipsync_suresro.mp4')
 
 # ---------- audio analysis ----------
-a = np.fromfile(D + 'audio.raw', np.float32)
+pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', SONG, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
+                     check=True, capture_output=True).stdout
+a = np.frombuffer(pcm, np.float32)
 N = int(len(a) / SR * FPS)
 win = 1024
 freqs = np.fft.rfftfreq(win, 1 / SR)
@@ -49,7 +55,10 @@ br = np.convolve(br, np.ones(3) / 3, mode='same')
 loud = np.convolve(env / (np.percentile(env, 95) + 1e-9), np.ones(15) / 15, mode='same')
 
 # ---------- base image ----------
-src = Image.open(D + 'char.png').convert('RGB')
+_rgba = Image.open(IMG).convert('RGBA')
+src = Image.new('RGBA', _rgba.size, (255, 255, 255, 255))
+src.alpha_composite(_rgba)
+src = src.convert('RGB')
 base = np.asarray(src).astype(np.float32).copy()
 # erase original smile: interpolate columns between rows above/below
 x0, x1, y0, y1 = 548, 640, 674, 712
@@ -153,7 +162,7 @@ def draw_blink(im, v):
 # ---------- render ----------
 frames = N if LIMIT is None else min(N, LIMIT)
 cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-       '-i', '-', '-i', D + 'song.m4a', '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium',
+       '-i', '-', '-i', SONG, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium',
        '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]
 p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 cleanA = clean.convert('RGBA')
