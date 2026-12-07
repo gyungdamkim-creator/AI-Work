@@ -6,20 +6,24 @@
 
 ## 1. 웹앱으로 설치 (Mac 필요 없음, 5분)
 
-`shopping-app/` 폴더가 홈 화면 앱으로 설치되는 웹앱(PWA)이에요. 인터넷 주소(https)에 한 번 올려 두면, 아이폰 Safari에서 홈 화면에 추가할 수 있어요. 한 번 열고 나면 매장 안에서 인터넷이 약해도 열려요.
+`docs/` 폴더가 홈 화면 앱으로 설치되는 웹앱(PWA)이에요. 인터넷 주소(https)에 한 번 올려 두면, 아이폰 Safari에서 홈 화면에 추가할 수 있어요. 한 번 열고 나면 매장 안에서 인터넷이 약해도 열려요.
 
-### 1-1. 무료로 주소 만들기 (Netlify Drop)
+### 1-1. GitHub Pages로 주소 만들기 (아이폰 Safari만으로 가능)
 
-1. 컴퓨터에서 이 저장소를 내려받아요. GitHub 저장소 화면에서 **Code → Download ZIP**을 누른 뒤 압축을 풀어요.
-2. 브라우저에서 https://app.netlify.com/drop 에 들어가요. 처음이면 무료 회원가입을 해요.
-3. `shopping-app` **폴더를 통째로** 화면에 끌어다 놓아요.
-4. `https://○○○.netlify.app` 같은 주소가 생겨요.
+1. Safari에서 https://github.com/gyungdamkim-creator/AI-Work/settings 를 열고 로그인해요.
+2. **General** 화면 맨 아래 **Danger Zone** → **Change visibility** → **Change to public**을 눌러요. 확인 칸을 차례로 누르고 저장소 이름 `gyungdamkim-creator/AI-Work`를 입력해 확정해요.
+3. 설정 메뉴에서 **Pages**로 가요. 폰 화면에서는 위쪽 메뉴 목록 안에 있어요.
+4. **Build and deployment → Source**: `Deploy from a branch`
+   **Branch**: `claude/friendly-carson-frajh8`, 폴더 `/docs` → **Save**
+5. 1~2분 뒤 Pages 화면 위에 **Your site is live at https://gyungdamkim-creator.github.io/AI-Work/** 가 떠요.
 
-> 다른 방법: 저장소를 공개(Public)로 바꾸면 GitHub Pages로도 올릴 수 있어요. 저장소의 **Settings → Pages**에서 브랜치를 고르고, 폴더는 `/shopping-app`이 아닌 루트만 고를 수 있으니 주소 끝에 `/shopping-app/`을 붙여 여세요.
+> 나중에 이 브랜치를 main에 합치면, Pages의 Branch를 `main` / `/docs`로 바꿔 주세요.
+>
+> 다른 방법: 저장소를 비공개로 두고 싶으면 Netlify(https://app.netlify.com)에 GitHub로 가입한 뒤 이 저장소를 연결하고, 게시 폴더(Publish directory)를 `docs`로 정해도 돼요.
 
 ### 1-2. 아이폰에 설치
 
-1. 아이폰 **Safari**로 위 주소를 열어요. 크롬이 아닌 Safari여야 해요.
+1. 아이폰 **Safari**로 https://gyungdamkim-creator.github.io/AI-Work/ 를 열어요. 크롬이 아닌 Safari여야 해요.
 2. 아래쪽 **공유 버튼(□↑)** → **홈 화면에 추가** → **추가**를 눌러요.
 3. 홈 화면에 빨간 바탕에 노란 가격표 모양의 **장보기** 아이콘이 생겨요. 누르면 주소창 없이 앱처럼 열려요.
 
