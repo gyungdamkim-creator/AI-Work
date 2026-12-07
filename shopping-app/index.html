@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노브랜드 장보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, brisk and clear, like a well-run store aisle
+   IDEA shelf price tags you can re-write with a marker, plus a till receipt
+   PICTURE the grid of tags itself; the receipt with a big running total beside it
+   COLOUR pure white ground, ink black, tag yellow #ffe14d for prices, tomato #e5402a for edited prices, leaf green for checked items
+   TYPE Black Han Sans for prices and totals + Noto Sans KR
+   LAYOUT laptop: catalog 2/3 left, sticky receipt 1/3 right; phone: title, tab switch, sticky total bar at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#6b6b6b,#a5a5a5);--line:light-dark(#e3e3e3,#2e2e2e);--card:light-dark(#ffffff,#1b1b1b);--soft:light-dark(#f5f5f2,#1f1f1f);--tag:light-dark(#ffe14d,#e8c62a);--tagink:#141414;--red:light-dark(#e5402a,#ff6a52);--leaf:light-dark(#1f8a4c,#4cc47f);--paper:light-dark(#fbfbf7,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.num{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;white-space:nowrap;letter-spacing:-.01em}
+header{padding:20px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-bottom:3px solid var(--ink)}
+h1{margin:0;font:400 clamp(32px,5vw,46px)/1.05 "Black Han Sans",sans-serif;letter-spacing:-.02em}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+.meta label{display:flex;gap:6px;align-items:center;color:var(--mute)}
+.meta input{width:9.5em;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:28px;padding:20px max(4vw,16px) 40px;max-width:1320px;margin:0 auto;align-items:start}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.search{flex:1 1 220px;padding:11px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--card);font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--card);font-weight:700;font-size:15px}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--soft)}
+.btn.dark:hover{opacity:.85;background:var(--ink)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+.cats button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px;font-weight:500}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
+.tagc{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.tagc.inlist{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tagc .top{padding:12px 12px 8px;flex:1}
+.tagc .nm{font-weight:700;line-height:1.3}
+.tagc .un{color:var(--mute);font-size:13px}
+.price{display:block;width:100%;text-align:left;border:0;border-top:2px solid var(--ink);background:var(--tag);color:var(--tagink);padding:6px 12px 8px;position:relative}
+.price .won{font-size:28px;line-height:1.1}
+.price .won small{font-size:15px;margin-left:2px}
+.price .was{display:block;font:500 13px/1.3 "Noto Sans KR",sans-serif;min-height:17px}
+.price .pen{position:absolute;right:10px;top:9px;width:18px;height:18px;opacity:.55}
+.price.ed .won{color:#b3200c}
+.price:hover .pen{opacity:1}
+.pedit{display:flex;gap:6px;padding:8px;background:var(--tag);border-top:2px solid var(--ink)}
+.pedit input{width:100%;padding:8px;border:2px solid var(--tagink);border-radius:8px;background:#fff;color:#141414;font-size:16px;font-weight:700}
+.pedit button{flex:none;min-width:44px;border:2px solid var(--tagink);border-radius:8px;background:var(--tagink);color:#fff;font-weight:700}
+.acts{display:flex;border-top:1.5px solid var(--line)}
+.acts button{flex:1;min-height:44px;border:0;background:none;font-weight:700;font-size:15px}
+.acts button:hover{background:var(--soft)}
+.acts .rs{flex:none;padding:0 12px;color:var(--red);font-size:13px;border-left:1.5px solid var(--line)}
+.empty{padding:32px 12px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:12px}
+.rcpt{position:sticky;top:16px;background:var(--paper);border:1.5px solid var(--line);border-radius:4px 4px 0 0;padding:18px 18px 22px;--z:10px;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%;padding-bottom:calc(22px + var(--z))}
+.rcpt h2{margin:0;font:400 24px/1.1 "Black Han Sans",sans-serif;display:flex;justify-content:space-between;align-items:baseline}
+.rcpt h2 span{font:500 14px "Noto Sans KR",sans-serif;color:var(--mute)}
+.total{margin:12px 0 4px;font-size:clamp(40px,5vw,52px);line-height:1}
+.total small{font-size:20px;margin-left:4px}
+.bud{font-size:14px;color:var(--mute)}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.meter.over i{background:var(--red)}
+.bud b.over{color:var(--red)}
+.rows{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:2px dashed var(--line)}
+.rows li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rows li.done .rn{text-decoration:line-through;color:var(--mute)}
+.chk{width:26px;height:26px;accent-color:var(--leaf);margin:0}
+.rn{font-weight:500;line-height:1.3}
+.rn small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.rp{text-align:right;font-size:18px}
+.qty{grid-column:2/4;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.qty div{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-weight:700}
+.qty span{min-width:2em;text-align:center;font-weight:700}
+.qty .del{width:auto;padding:0 10px;color:var(--red);font-size:13px;border-color:transparent;background:none}
+.sum{display:grid;grid-template-columns:1fr auto;gap:4px;margin-top:12px;font-size:14px}
+.sum dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
+.sum dt{color:var(--mute)}
+.rfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rfoot .btn{flex:1 1 auto;font-size:14px;min-height:40px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+dialog{border:2px solid var(--ink);border-radius:14px;padding:20px;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 12px;font:400 24px "Black Han Sans",sans-serif}
+.f{display:grid;gap:4px;margin-bottom:12px;font-size:14px;font-weight:500}
+.f input,.f select,.f textarea{padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;font-weight:400}
+.f textarea{min-height:140px;font:13px/1.4 ui-monospace,monospace}
+.drow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 32px)}
+.toast[hidden]{display:none}
+.toast button{border:0;background:var(--tag);color:var(--tagink);border-radius:6px;min-height:36px;padding:0 12px;font-weight:700}
+.seg,.bar{display:none}
+@media(max-width:760px){
+.wrap{grid-template-columns:minmax(0,1fr);padding-bottom:96px}
+.seg{display:flex;margin:0 0 14px;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:var(--card);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body[data-pane=cat] .rcpt{display:none}
+body[data-pane=list] .catp{display:none}
+.rcpt{position:static}
+.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));align-items:center;justify-content:space-between;gap:12px}
+.bar .num{font-size:26px}
+.bar button{min-height:44px;border:0;border-radius:10px;background:var(--tag);color:var(--tagink);padding:0 16px;font-weight:700}
+.toast{bottom:84px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.price .won{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body data-pane="cat">
+<header>
+  <div>
+    <h1>노브랜드 장보기</h1>
+    <p class="sub">노브랜드 매장 가격을 기준으로 담고, 가격표를 눌러 바로 고치세요.</p>
+  </div>
+  <div class="meta">
+    <label for="pdate">가격 확인일 <input id="pdate" type="date"></label>
+    <label for="budget">예산 <input id="budget" type="number" inputmode="numeric" min="0" step="1000"></label>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="seg" role="group" aria-label="화면 전환">
+    <button id="segCat" aria-pressed="true">상품 가격표</button>
+    <button id="segList" aria-pressed="false">장보기 목록 <span id="segN"></span></button>
+  </div>
+
+  <section class="catp" aria-label="상품 가격표">
+    <div class="tools">
+      <input id="q" class="search" type="search" placeholder="상품 검색 (예: 계란, 우유)" aria-label="상품 검색">
+      <button id="addP" class="btn dark">+ 상품 추가</button>
+    </div>
+    <div class="cats" id="cats" role="group" aria-label="카테고리"></div>
+    <div class="grid" id="grid"></div>
+    <p class="note">기본 가격은 노브랜드 매장 기준의 예시 값입니다. 매장 가격표와 다르면 노란 가격 칸을 눌러 수정하세요. 수정한 가격은 빨간색으로 표시되고 원래 기준가가 함께 보입니다.</p>
+  </section>
+
+  <aside class="rcpt" aria-label="장보기 목록">
+    <h2>장보기 목록 <span id="cnt"></span></h2>
+    <div class="total num" id="total"></div>
+    <div class="meter" id="meter"><i></i></div>
+    <div class="bud" id="bud"></div>
+    <ul class="rows" id="rows"></ul>
+    <dl class="sum" id="sum"></dl>
+    <div class="rfoot">
+      <button class="btn" id="copyList">목록 복사</button>
+      <button class="btn" id="clearDone">산 것 지우기</button>
+      <button class="btn" id="io">가격 백업/불러오기</button>
+    </div>
+    <p class="note" id="cmsg" role="status"></p>
+  </aside>
+</div>
+
+<div class="bar" aria-hidden="false">
+  <div><div style="font-size:13px;opacity:.75" id="barN"></div><div class="num" id="barT"></div></div>
+  <button id="barGo">목록 보기</button>
+</div>
+
+<dialog id="dlgP">
+  <form id="fP" method="dialog">
+    <h3>상품 추가</h3>
+    <label class="f">상품명 <input id="pName" required maxlength="40" placeholder="예: 그릭요거트"></label>
+    <label class="f">용량·단위 <input id="pUnit" maxlength="30" placeholder="예: 450g"></label>
+    <label class="f">가격(원) <input id="pPrice" type="number" inputmode="numeric" min="0" step="10" required></label>
+    <label class="f">카테고리 <select id="pCat"></select></label>
+    <div class="drow"><button type="button" class="btn" id="pCancel">취소</button><button class="btn dark">추가</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgIO">
+  <h3>가격 백업 / 불러오기</h3>
+  <p class="note" style="margin:0 0 10px">수정한 가격, 직접 추가한 상품, 목록이 아래 글자로 들어 있습니다. 복사해 두었다가 다른 기기에서 붙여넣고 불러오면 됩니다.</p>
+  <label class="f">데이터 <textarea id="ioTxt" spellcheck="false"></textarea></label>
+  <p class="note" id="ioMsg" role="status"></p>
+  <div class="drow">
+    <button class="btn" id="ioReset">전체 기준가로 되돌리기</button>
+    <button class="btn" id="ioCopy">복사</button>
+    <button class="btn dark" id="ioLoad">불러오기</button>
+    <button class="btn" id="ioClose">닫기</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden><span id="tMsg"></span><button id="tUndo">되돌리기</button></div>
+
+<script>
+{
+const CATS=['과일·채소','정육·계란','유제품','간편식·면','과자·음료','생활용품'];
+// 예시 기준가: 노브랜드 매장 가격대를 참고한 샘플 값 (매장에서 확인 후 수정)
+const BASE=[
+['v1',0,'바나나','1송이 약 1.2kg',3480],['v2',0,'양파','1.5kg',3980],['v3',0,'감자','1kg',3480],['v4',0,'당근','1kg',2980],['v5',0,'대파','1단',2480],['v6',0,'냉동 블루베리','1kg',9980],['v7',0,'방울토마토','750g',5980],
+['m1',1,'신선란','30구',6980],['m2',1,'대패 삼겹살','1kg',12980],['m3',1,'닭가슴살','1kg',8980],['m4',1,'훈제 오리','400g',6980],
+['d1',2,'우유','2.3L',4980],['d2',2,'체다 슬라이스 치즈','20매 400g',4280],['d3',2,'플레인 요거트','1kg',3480],['d4',2,'무염 버터','450g',8980],
+['r1',3,'고기 물만두','1.2kg',6980],['r2',3,'즉석밥','210g×12',9980],['r3',3,'라면','120g×5',2980],['r4',3,'치즈 핫도그','800g',6980],['r5',3,'떡볶이 떡','1kg',2980],
+['s1',4,'감자칩','110g',980],['s2',4,'콜라','1.25L',1380],['s3',4,'탄산수 레몬','500ml×20',7980],['s4',4,'버터쿠키','400g',3980],['s5',4,'아메리카노 커피믹스','100T',11980],
+['h1',5,'물티슈','100매×10',7980],['h2',5,'키친타월','150매×6롤',3980],['h3',5,'3겹 화장지','30m×30롤',12980],['h4',5,'주방세제','1.2L',2980],['h5',5,'지퍼백 대','50매',2480]
+].map(([id,c,name,unit,base])=>({id,cat:CATS[c],name,unit,base}));
+
+const KEY='nb-shop-v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const sample={over:{m1:7480,d1:4780},custom:[],list:[{id:'m1',qty:1,done:true},{id:'d1',qty:2,done:false},{id:'v1',qty:1,done:false},{id:'r1',qty:1,done:false},{id:'h2',qty:1,done:false},{id:'s2',qty:3,done:true}],budget:60000,date:today()};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+const hot=window.claude?.hot?.data;
+if(hot&&hot.list)S=hot;
+if(!S||!Array.isArray(S.list))S=structuredClone(sample);
+S.over=S.over||{};S.custom=S.custom||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+let cat='전체',q='',editing=null,undoFn=null,tTimer=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const all=()=>BASE.concat(S.custom);
+const byId=id=>all().find(p=>p.id===id);
+const priceOf=p=>S.over[p.id]!=null?S.over[p.id]:p.base;
+const pen='<svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>';
+
+function renderCats(){
+  $('cats').innerHTML=['전체'].concat(CATS).map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
+}
+function renderGrid(){
+  const inl=new Set(S.list.map(l=>l.id));
+  const ql=q.trim().toLowerCase();
+  const items=all().filter(p=>(cat==='전체'||p.cat===cat)&&(!ql||(p.name+' '+p.unit).toLowerCase().includes(ql)));
+  if(!items.length){$('grid').innerHTML=`<div class="empty" style="grid-column:1/-1">“${esc(q)}” 상품이 없습니다. 오른쪽 위 <b>+ 상품 추가</b>로 직접 넣을 수 있어요.</div>`;return}
+  $('grid').innerHTML=items.map(p=>{
+    const pr=priceOf(p),ed=S.over[p.id]!=null&&S.over[p.id]!==p.base,diff=pr-p.base;
+    const priceHtml=editing===p.id
+      ?`<div class="pedit"><input id="pe" type="number" inputmode="numeric" min="0" step="10" value="${pr}" aria-label="${esc(p.name)} 가격"><button data-save="${esc(p.id)}">저장</button></div>`
+      :`<button class="price${ed?' ed':''}" data-edit="${esc(p.id)}" aria-label="${esc(p.name)} 가격 ${won(pr)}원, 눌러서 수정">${pen}<span class="won num">${won(pr)}<small>원</small></span><span class="was">${ed?`기준가 <s>${won(p.base)}</s> · ${diff>0?'+':''}${won(diff)}`:(p.custom?'직접 추가':'노브랜드 기준가')}</span></button>`;
+    return `<article class="tagc${inl.has(p.id)?' inlist':''}"><div class="top"><div class="nm">${esc(p.name)}</div><div class="un">${esc(p.unit||'')}</div></div>${priceHtml}<div class="acts"><button data-add="${esc(p.id)}">${inl.has(p.id)?'✓ 1개 더 담기':'+ 담기'}</button>${ed?`<button class="rs" data-reset="${esc(p.id)}">기준가로</button>`:''}${p.custom?`<button class="rs" data-delp="${esc(p.id)}">삭제</button>`:''}</div></article>`;
+  }).join('');
+  const pe=$('pe');if(pe){pe.focus();pe.select()}
+}
+function renderList(){
+  const L=S.list.map(l=>({...l,p:byId(l.id)})).filter(l=>l.p);
+  const tot=L.reduce((a,l)=>a+priceOf(l.p)*l.qty,0);
+  const got=L.filter(l=>l.done).reduce((a,l)=>a+priceOf(l.p)*l.qty,0);
+  const baseTot=L.reduce((a,l)=>a+l.p.base*l.qty,0);
+  const n=L.reduce((a,l)=>a+l.qty,0);
+  $('cnt').textContent=`${L.length}종 ${n}개`;
+  $('total').innerHTML=`${won(tot)}<small>원</small>`;
+  const b=+S.budget||0,over=b&&tot>b;
+  $('meter').className='meter'+(over?' over':'');
+  $('meter').firstElementChild.style.width=(b?Math.min(100,tot/b*100):0)+'%';
+  $('bud').innerHTML=b?(over?`예산 ${won(b)}원에서 <b class="over">${won(tot-b)}원 초과</b>`:`예산 ${won(b)}원 중 <b>${won(b-tot)}원 남음</b>`):'예산을 입력하면 남은 금액을 보여 줍니다.';
+  $('rows').innerHTML=L.length?L.map(l=>`<li class="${l.done?'done':''}"><input type="checkbox" class="chk" id="c-${esc(l.id)}" data-chk="${esc(l.id)}" ${l.done?'checked':''} aria-label="${esc(l.p.name)} 샀음"><label class="rn" for="c-${esc(l.id)}">${esc(l.p.name)}<small>${esc(l.p.unit||'')} · ${won(priceOf(l.p))}원</small></label><span class="rp num">${won(priceOf(l.p)*l.qty)}</span><div class="qty"><div><button data-q="${esc(l.id)}" data-d="-1" aria-label="수량 줄이기">−</button><span>${l.qty}</span><button data-q="${esc(l.id)}" data-d="1" aria-label="수량 늘리기">+</button></div><button class="del" data-del="${esc(l.id)}">빼기</button></div></li>`).join(''):'<li style="display:block;color:var(--mute);text-align:center;padding:24px 0">아직 담은 상품이 없어요. 가격표에서 <b>+ 담기</b>를 누르세요.</li>';
+  const d=tot-baseTot;
+  $('sum').innerHTML=L.length?`<dt>장바구니에 담음</dt><dd>${won(got)}원</dd><dt>아직 안 담음</dt><dd>${won(tot-got)}원</dd><dt>기준가 대비</dt><dd style="color:${d>0?'var(--red)':d<0?'var(--leaf)':'inherit'}">${d>0?'+':''}${won(d)}원</dd>`:'';
+  $('barN').textContent=`${L.length}종 · 남은 ${L.filter(l=>!l.done).length}종`;
+  $('barT').textContent=won(tot)+'원';
+  $('segN').textContent=L.length?`(${L.length})`:'';
+}
+const render=()=>{renderGrid();renderList();save()};
+
+function toast(msg,undo){
+  $('tMsg').textContent=msg;undoFn=undo;$('tUndo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(tTimer);tTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},5000);
+}
+function commitEdit(id){
+  const v=$('pe')?.value;const p=byId(id);editing=null;
+  if(p&&v!==''&&!isNaN(+v)&&+v>=0){
+    const old=S.over[id];const nv=Math.round(+v);
+    if(nv===p.base)delete S.over[id];else S.over[id]=nv;
+    if(nv!==(old??p.base))toast(`${p.name} ${won(nv)}원으로 수정`,()=>{if(old==null)delete S.over[id];else S.over[id]=old;render()});
+  }
+  render();
+}
+
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;renderCats();renderGrid()});
+$('q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
+$('grid').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.edit){editing=t.dataset.edit;renderGrid()}
+  else if(t.dataset.save)commitEdit(t.dataset.save);
+  else if(t.dataset.add){const l=S.list.find(x=>x.id===t.dataset.add);if(l){l.qty++;l.done=false}else S.list.push({id:t.dataset.add,qty:1,done:false});render();toast(`${byId(t.dataset.add).name} 담음`)}
+  else if(t.dataset.reset){const id=t.dataset.reset,old=S.over[id];delete S.over[id];render();toast('기준가로 되돌림',()=>{S.over[id]=old;render()})}
+  else if(t.dataset.delp){const id=t.dataset.delp,snap=structuredClone({c:S.custom,l:S.list});S.custom=S.custom.filter(p=>p.id!==id);S.list=S.list.filter(l=>l.id!==id);render();toast('상품 삭제',()=>{S.custom=snap.c;S.list=snap.l;render()})}
+});
+$('grid').addEventListener('keydown',e=>{if(e.target.id!=='pe')return;if(e.key==='Enter'){e.preventDefault();commitEdit(editing)}if(e.key==='Escape'){editing=null;renderGrid()}});
+$('grid').addEventListener('focusout',e=>{if(e.target.id==='pe'&&!e.relatedTarget?.dataset?.save&&editing)commitEdit(editing)});
+
+$('rows').addEventListener('change',e=>{const id=e.target.dataset.chk;if(!id)return;const l=S.list.find(x=>x.id===id);l.done=e.target.checked;render()});
+$('rows').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.q){const l=S.list.find(x=>x.id===t.dataset.q);l.qty=Math.max(1,l.qty+ +t.dataset.d);render()}
+  if(t.dataset.del){const i=S.list.findIndex(x=>x.id===t.dataset.del),it=S.list[i];S.list.splice(i,1);render();toast(`${byId(it.id)?.name||'상품'} 뺌`,()=>{S.list.splice(i,0,it);render()})}
+});
+$('clearDone').onclick=()=>{const snap=S.list.slice();if(!snap.some(l=>l.done))return toast('체크한 상품이 없어요');S.list=S.list.filter(l=>!l.done);render();toast('산 것을 지웠어요',()=>{S.list=snap;render()})};
+$('copyList').onclick=async()=>{
+  const L=S.list.map(l=>({...l,p:byId(l.id)})).filter(l=>l.p);
+  const txt=`[노브랜드 장보기 ${S.date||''}]\n`+L.map(l=>`${l.done?'☑':'☐'} ${l.p.name} ${l.p.unit||''} × ${l.qty} = ${won(priceOf(l.p)*l.qty)}원`).join('\n')+`\n합계 ${won(L.reduce((a,l)=>a+priceOf(l.p)*l.qty,0))}원`;
+  try{await navigator.clipboard.writeText(txt);$('cmsg').textContent='목록을 복사했어요. 메신저에 붙여넣으세요.'}catch(e){$('cmsg').textContent='복사가 막혀 있어요. 가격 백업 창에서 직접 선택해 복사하세요.'}
+};
+$('budget').value=S.budget||'';
+$('budget').addEventListener('input',e=>{S.budget=Math.max(0,+e.target.value||0);renderList();save()});
+$('pdate').value=S.date||today();
+$('pdate').addEventListener('change',e=>{S.date=e.target.value;save()});
+
+$('pCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('addP').onclick=()=>{$('fP').reset();if(cat!=='전체')$('pCat').value=cat;$('dlgP').showModal()};
+$('pCancel').onclick=()=>$('dlgP').close();
+$('fP').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('pName').value.trim(),price=Math.round(+$('pPrice').value);if(!name||isNaN(price))return;
+  const p={id:'c'+Date.now().toString(36),cat:$('pCat').value,name,unit:$('pUnit').value.trim(),base:price,custom:true};
+  S.custom.push(p);$('dlgP').close();cat=p.cat;q='';$('q').value='';renderCats();render();toast(`${name} 추가`);
+});
+
+$('io').onclick=()=>{$('ioTxt').value=JSON.stringify({over:S.over,custom:S.custom,list:S.list,budget:S.budget,date:S.date});$('ioMsg').textContent='';$('dlgIO').showModal()};
+$('ioClose').onclick=()=>$('dlgIO').close();
+$('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ioTxt').value);$('ioMsg').textContent='복사했어요.'}catch(e){$('ioTxt').select();$('ioMsg').textContent='선택해 두었어요. 직접 복사하세요.'}};
+$('ioLoad').onclick=()=>{
+  try{const d=JSON.parse($('ioTxt').value);if(typeof d!=='object'||!Array.isArray(d.list))throw 0;
+    const snap=structuredClone(S);
+    S={over:d.over&&typeof d.over==='object'?d.over:{},custom:Array.isArray(d.custom)?d.custom.filter(p=>p&&p.id&&p.name).map(p=>({id:String(p.id),cat:CATS.includes(p.cat)?p.cat:CATS[0],name:String(p.name),unit:String(p.unit||''),base:+p.base||0,custom:true})):[],list:d.list.filter(l=>l&&l.id).map(l=>({id:String(l.id),qty:Math.max(1,+l.qty||1),done:!!l.done})),budget:+d.budget||0,date:d.date||today()};
+    $('budget').value=S.budget||'';$('pdate').value=S.date;$('dlgIO').close();render();toast('불러왔어요',()=>{S=snap;$('budget').value=S.budget||'';render()});
+  }catch(e){$('ioMsg').textContent='형식이 맞지 않아요. 백업한 글자 전체를 붙여넣으세요.'}
+};
+$('ioReset').onclick=()=>{const old=S.over;S.over={};$('dlgIO').close();render();toast('모든 가격을 기준가로 되돌렸어요',()=>{S.over=old;render()})};
+$('tUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true};
+
+const pane=p=>{document.body.dataset.pane=p;$('segCat').setAttribute('aria-pressed',p==='cat');$('segList').setAttribute('aria-pressed',p==='list');$('barGo').textContent=p==='cat'?'목록 보기':'가격표 보기';window.scrollTo(0,0)};
+$('segCat').onclick=()=>pane('cat');$('segList').onclick=()=>pane('list');
+$('barGo').onclick=()=>pane(document.body.dataset.pane==='cat'?'list':'cat');
+
+renderCats();render();
+}
+</script>
+</body>
+</html>
