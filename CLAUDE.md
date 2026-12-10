@@ -17,12 +17,12 @@
 
 ## 4) 부르는 방법
 - codex: `codex exec -s read-only --skip-git-repo-check`
-- agy: 빈 작업 폴더에서 `agy --sandbox -p "보낼 말"`
-  - `--mode`는 붙이지 않는다. 이 계정은 auto 모드를 쓸 수 없어서 기본(default) 모드로 돈다. 기본 모드는 파일 수정과 명령 실행 전에 승인을 묻는다.
-  - `-p`(화면 출력 모드)에서는 승인을 물을 수 없어서, 승인이 필요한 행동은 자동으로 거절된다. 파일 읽기와 `Test-Path` 같은 읽기 전용 명령은 실행될 수 있지만, 파일 수정이나 위험한 명령은 거절된다.
+- agy: 빈 작업 폴더에서 `agy --mode=auto -p "보낼 말"`
+  - 이 계정은 auto 모드를 쓸 수 없어서 "continuing in the default mode" 경고가 나오고 기본 모드로 돈다. 답은 정상으로 나온다 (PC에서 확인함).
+  - `-p`(화면 출력 모드)에서는 승인이 필요한 행동이 자동으로 거절된다. 파일 읽기와 읽기 전용 명령은 실행될 수 있다.
   - 빈 폴더 밖의 지시서 파일도 전체 경로를 주면 읽는다 (PC에서 확인함).
-  - 반드시 AITEAM 폴더에서 `$work`를 저장한 뒤 부른다. 다른 폴더에서 부르면 지시서 경로가 틀린다.
-  - `--mode=plan`은 쓰지 않는다. 답 대신 계획 파일만 만들고 승인을 기다려서 화면으로 답을 받을 수 없다.
+  - 반드시 AITEAM 폴더에서 `$work`를 저장한 뒤 부른다.
+  - `--mode=plan`은 쓰지 않는다. 답 대신 계획 파일만 만들고 승인을 기다린다.
 - 직원의 답은 화면 출력으로 받아 네가 `답/`에 저장한다.
 - `최종/` 폴더는 너만 쓴다.
 - `--dangerously-skip-permissions` 같은 자동 승인 옵션은 쓰지 않는다.
@@ -36,7 +36,7 @@ Get-Content -Raw -Encoding UTF8 "지시서\이름.md" | codex exec -s read-only 
 # agy: 빈 작업 폴더에서, 읽을 파일의 전체 경로만 짧게 알려 준다
 # (빈 폴더로 옮기기 전에 지금 작업 폴더를 $work에 저장해 둔다. 저장소를 어디에 받아도 그대로 쓸 수 있다)
 $work = $PWD.Path
-Push-Location (New-Item -ItemType Directory -Force "$env:TEMP\agy-empty"); agy --sandbox -p "$work\지시서\이름.md 파일을 읽고 그대로 수행해 줘."; Pop-Location
+Push-Location (New-Item -ItemType Directory -Force "$env:TEMP\agy-empty"); agy --mode=auto -p "$work\지시서\이름.md 파일을 읽고 그대로 수행해 줘."; Pop-Location
 ```
 
 ## 5) 한도와 오류
